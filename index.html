@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocusQuest | Level Up</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --accent: #38bdf8;
+            --text: #f1f5f9;
+            --success: #22c55e;
+            --gold: #fbbf24;
+            --purple: #a855f7;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container { width: 100%; max-width: 500px; }
+
+        .card {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        /* --- Progress Bars --- */
+        .progress-container { background: #334155; height: 10px; border-radius: 5px; margin: 10px 0; overflow: hidden; }
+        .bar { height: 100%; transition: width 0.5s ease; }
+        #level-bar { background: var(--accent); width: 0%; }
+        #goal-bar { background: var(--purple); width: 0%; }
+
+        /* --- Timer --- */
+        #timer-display {
+            font-size: 4.5rem;
+            font-weight: 800;
+            margin: 1rem 0;
+            font-family: monospace;
+            color: var(--accent);
+            text-align: center;
+        }
+
+        .grid-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        .btn {
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn:hover:not(:disabled) { opacity: 0.9; transform: translateY(-2px); }
+        .btn-cancel { background: #ef4444; color: white; width: 100%; margin-top: 10px; }
+        .btn-goal { background: transparent; color: var(--purple); border: 1px solid var(--purple); padding: 5px 10px; font-size: 0.7rem; }
+
+        /* --- Leaderboard --- */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+        th { text-align: left; color: #94a3b8; padding: 8px; border-bottom: 1px solid #334155; }
+        td { padding: 12px 8px; border-bottom: 1px solid #334155; }
+        .me { background: rgba(56, 189, 248, 0.1); border-left: 4px solid var(--accent); }
+
+        .hidden { display: none; }
+        
+        @keyframes floatOut {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-100px); }
+        }
+        .exp-pop {
+            position: fixed;
+            color: var(--success);
+            font-weight: bold;
+            font-size: 1.5rem;
+            animation: floatOut 1s forwards;
+            z-index: 100;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 style="text-align: center;">FocusQuest</h1>
+
+    <div id="login-section" class="card">
+        <h3 style="margin-top:0">Identity Registration</h3>
+        <input type="text" id="username" placeholder="Character Name..." style="width:100%; padding:12px; box-sizing:border-box; border-radius:8px; border:1px solid #334155; background: #0f172a; color: white; margin-bottom:10px;">
+        <button class="btn" style="width:100%" onclick="registerUser()">Enter World</button>
+    </div>
+
+    <div id="game-section" class="hidden">
+        <div class="card">
+            <div style="display: flex; justify-content: space-between;">
+                <div>
+                    <span id="player-rank" style="color:var(--gold); font-size: 0.7rem; font-weight: bold;">NOVICE</span>
+                    <h2 id="display-name" style="margin:0">Player</h2>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-size: 0.7rem; color: #94a3b8;">TOTAL EXP</div>
+                    <div id="total-exp" style="font-weight: bold; color: var(--accent);">0</div>
+                </div>
+            </div>
+            <div class="progress-container"><div id="level-bar" class="bar"></div></div>
+        </div>
+
+        <div class="card" style="padding: 1rem; border: 1px solid #334155;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.8rem; font-weight: bold; color: var(--purple);">WEEKLY GOAL</span>
+                <button class="btn-goal" onclick="setNewGoal()">Edit Goal</button>
+            </div>
+            <div class="progress-container"><div id="goal-bar" class="bar"></div></div>
+            <div id="goal-text" style="font-size: 0.7rem; color: #94a3b8;">0 / 2000 EXP</div>
+        </div>
+
+        <div class="card">
+            <div id="timer-display">00:00</div>
+            <div id="timer-controls" class="grid-options">
+                <button class="btn" onclick="startTimer(10, 50)">10m (+50)</button>
+                <button class="btn" onclick="startTimer(20, 100)">20m (+100)</button>
+                <button class="btn" onclick="startTimer(30, 350)">30m (+350)</button>
+                <button class="btn" onclick="startTimer(60, 500)">1h (+500)</button>
+            </div>
+            <button id="cancel-btn" class="btn btn-cancel hidden" onclick="cancelTimer()">Abort Mission</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top: 0;">World Rankings</h3>
+        <table>
+            <thead><tr><th>#</th><th>Player</th><th>Rank</th><th>EXP</th></tr></thead>
+            <tbody id="leaderboard-body"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    let activeUser = null;
+    let timerRef = null;
+    const LEVELS = [
+        { name: "Novice", min: 0 },
+        { name: "Adept", min: 1500 },
+        { name: "Specialist", min: 5000 },
+        { name: "Master", min: 15000 }
+    ];
+
+    window.onload = function() {
+        if (!localStorage.getItem('fq_players')) {
+            const bots = Array.from({length: 10}, (_, i) => ({
+                name: `FocusBot_${i+1}`,
+                exp: calculateBotExp(),
+                isBot: true
+            }));
+            localStorage.setItem('fq_players', JSON.stringify(bots));
+        }
+
+        const savedSession = localStorage.getItem('fq_active_session');
+        if (savedSession) loadUser(savedSession);
+        renderLeaderboard();
+    };
+
+    function calculateBotExp() {
+        const days = Math.floor((Date.now() - new Date('2024-01-01')) / 86400000);
+        return days * 150;
+    }
+
+    function registerUser() {
+        const name = document.getElementById('username').value.trim();
+        if (!name) return alert("Name required!");
+        let players = JSON.parse(localStorage.getItem('fq_players'));
+        let player = players.find(p => p.name === name) || { name, exp: 0, isBot: false, goal: 2000, weeklyExp: 0 };
+        if (!players.find(p => p.name === name)) players.push(player);
+        localStorage.setItem('fq_players', JSON.stringify(players));
+        localStorage.setItem('fq_active_session', name);
+        loadUser(name);
+    }
+
+    function loadUser(name) {
+        const players = JSON.parse(localStorage.getItem('fq_players'));
+        activeUser = players.find(p => p.name === name);
+        if(!activeUser.goal) activeUser.goal = 2000;
+        if(!activeUser.weeklyExp) activeUser.weeklyExp = 0;
+
+        document.getElementById('login-section').classList.add('hidden');
+        document.getElementById('game-section').classList.remove('hidden');
+        document.getElementById('display-name').innerText = activeUser.name;
+        updateUI();
+    }
+
+    function setNewGoal() {
+        const g = prompt("Enter weekly EXP goal:", activeUser.goal);
+        if (g && !isNaN(g)) {
+            activeUser.goal = parseInt(g);
+            saveData();
+            updateUI();
+        }
+    }
+
+    function startTimer(mins, reward) {
+        let seconds = mins * 60;
+        document.getElementById('timer-controls').classList.add('hidden');
+        document.getElementById('cancel-btn').classList.remove('hidden');
+
+        timerRef = setInterval(() => {
+            seconds--;
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            document.getElementById('timer-display').innerText = `${m}:${s}`;
+            if (seconds <= 0) {
+                clearInterval(timerRef);
+                grantExp(reward);
+                resetTimerUI();
+            }
+        }, 1000);
+    }
+
+    function grantExp(amt) {
+        activeUser.exp += amt;
+        activeUser.weeklyExp += amt;
+        saveData();
+        showExpPop(amt);
+        updateUI();
+    }
+
+    function saveData() {
+        let players = JSON.parse(localStorage.getItem('fq_players'));
+        let idx = players.findIndex(p => p.name === activeUser.name);
+        players[idx] = activeUser;
+        localStorage.setItem('fq_players', JSON.stringify(players));
+    }
+
+    function updateUI() {
+        const rank = [...LEVELS].reverse().find(l => activeUser.exp >= l.min);
+        const nextRank = LEVELS[LEVELS.indexOf(rank) + 1] || rank;
+        
+        document.getElementById('total-exp').innerText = activeUser.exp.toLocaleString();
+        document.getElementById('player-rank').innerText = rank.name.toUpperCase();
+        
+        // Level Bar
+        const lPerc = rank === nextRank ? 100 : ((activeUser.exp - rank.min) / (nextRank.min - rank.min)) * 100;
+        document.getElementById('level-bar').style.width = `${lPerc}%`;
+
+        // Goal Bar
+        const gPerc = Math.min((activeUser.weeklyExp / activeUser.goal) * 100, 100);
+        document.getElementById('goal-bar').style.width = `${gPerc}%`;
+        document.getElementById('goal-text').innerText = `${activeUser.weeklyExp} / ${activeUser.goal} EXP THIS WEEK`;
+        
+        renderLeaderboard();
+    }
+
+    function renderLeaderboard() {
+        let players = JSON.parse(localStorage.getItem('fq_players'));
+        players = players.map(p => p.isBot ? {...p, exp: calculateBotExp()} : p);
+        players.sort((a, b) => b.exp - a.exp);
+
+        document.getElementById('leaderboard-body').innerHTML = players.map((p, i) => `
+            <tr class="${p.name === activeUser?.name ? 'me' : ''}">
+                <td>${i+1}</td>
+                <td>${p.name}${p.isBot ? ' 🤖' : ''}</td>
+                <td>${([...LEVELS].reverse().find(l => p.exp >= l.min)).name}</td>
+                <td>${p.exp.toLocaleString()}</td>
+            </tr>
+        `).join('');
+    }
+
+    function showExpPop(amt) {
+        const pop = document.createElement('div');
+        pop.className = 'exp-pop';
+        pop.innerText = `+${amt} EXP`;
+        pop.style.left = '50%'; pop.style.top = '40%';
+        document.body.appendChild(pop);
+        setTimeout(() => pop.remove(), 1000);
+    }
+
+    function cancelTimer() { if(confirm("Abort session?")) { clearInterval(timerRef); resetTimerUI(); } }
+    function resetTimerUI() {
+        document.getElementById('timer-display').innerText = "00:00";
+        document.getElementById('timer-controls').classList.remove('hidden');
+        document.getElementById('cancel-btn').classList.add('hidden');
+    }
+</script>
+</body>
+</html>
