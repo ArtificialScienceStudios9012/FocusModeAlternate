@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FocusQuest | Premium Shop</title>
+    <style>
+        :root { --panel: #1e293b; --text: #f1f5f9; --gold: #fbbf24; }
+        body { font-family: sans-serif; background: #0f172a; color: white; text-align: center; padding: 20px; }
+        .coin-display { font-size: 1.5rem; color: var(--gold); margin-bottom: 20px; font-weight: bold; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; max-width: 800px; margin: 0 auto; }
+        
+        .theme-card { background: var(--panel); padding: 15px; border-radius: 12px; transition: 0.2s; border: 2px solid transparent; position: relative; }
+        .preview { height: 60px; border-radius: 6px; margin-bottom: 10px; }
+        
+        .price { color: var(--gold); font-weight: bold; font-size: 0.9rem; margin: 8px 0; display: block; }
+        .buy-btn { width: 100%; padding: 8px; border-radius: 6px; border: none; cursor: pointer; font-weight: bold; background: #38bdf8; color: #0f172a; }
+        .buy-btn.owned { background: #22c55e; color: white; }
+        .buy-btn:disabled { background: #334155; color: #94a3b8; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <h1>Theme Shop</h1>
+    <div class="coin-display" id="user-coins">🪙 0 Coins</div>
+
+    <div class="grid" id="shop-grid">
+        </div>
+
+    <script>
+        // Get user data from index.html's storage
+        let user = JSON.parse(localStorage.getItem('fq_world_user')) || { coins: 0, themes: [] };
+        
+        const themes = [
+            { id: 'forest', name: 'Emerald Grove', price: 100, color: '#064e3b' },
+            { id: 'cyber',  name: 'Neon Night',   price: 250, color: '#2e1065' },
+            { id: 'ocean',  name: 'Deep Sea',     price: 300, color: '#0c4a6e' },
+            { id: 'sunset', name: 'Golden Hour',  price: 450, color: '#451a03' },
+            { id: 'lava',   name: 'Magma Core',   price: 600, color: '#450a0a' },
+            { id: 'mint',   name: 'Fresh Mint',   price: 750, color: '#134e4a' },
+            { id: 'space',  name: 'Void Walker',  price: 1000, color: '#020617' },
+            { id: 'void',   name: 'Absolute Zero',price: 2000, color: '#18181b' }
+        ];
+
+        function renderShop() {
+            document.getElementById('user-coins').innerText = `🪙 ${user.coins} Coins`;
+            const grid = document.getElementById('shop-grid');
+            
+            grid.innerHTML = themes.map(t => {
+                const isOwned = user.themes.includes(t.id);
+                const canAfford = user.coins >= t.price;
+                
+                return `
+                    <div class="theme-card">
+                        <div class="preview" style="background:${t.color}"></div>
+                        <div style="font-weight:bold">${t.name}</div>
+                        <span class="price">${isOwned ? 'OWNED' : '🪙 ' + t.price}</span>
+                        <button class="buy-btn ${isOwned ? 'owned' : ''}" 
+                                onclick="handleAction('${t.id}', ${t.price})"
+                                ${!isOwned && !canAfford ? 'disabled' : ''}>
+                            ${isOwned ? 'Apply' : 'Buy Theme'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleAction(id, price) {
+            if (user.themes.includes(id)) {
+                window.location.href = `index.html?theme=${id}`;
+            } else {
+                if (user.coins >= price) {
+                    user.coins -= price;
+                    user.themes.push(id);
+                    localStorage.setItem('fq_world_user', JSON.stringify(user));
+                    renderShop();
+                    alert("Theme unlocked! Click Apply to use it.");
+                }
+            }
+        }
+
+        renderShop();
+    </script>
+</body>
+</html>

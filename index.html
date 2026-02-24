@@ -3,296 +3,259 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FocusQuest | Level Up</title>
+    <title>FocusQuest Pro | Shop & Themes</title>
     <style>
         :root {
-            --bg: #0f172a;
-            --card: #1e293b;
-            --accent: #38bdf8;
-            --text: #f1f5f9;
-            --success: #22c55e;
-            --gold: #fbbf24;
-            --purple: #a855f7;
+            --bg: #0f172a; --card: #1e293b; --accent: #38bdf8;
+            --text: #f1f5f9; --gold: #fbbf24; --purple: #a855f7; --red: #ef4444;
         }
+        /* Themes */
+        body.theme-forest { --bg: #064e3b; --card: #065f46; --accent: #34d399; }
+        body.theme-cyber { --bg: #2e1065; --card: #4c1d95; --accent: #f472b6; }
+        body.theme-space { --bg: #020617; --card: #1e1b4b; --accent: #818cf8; }
 
-        body {
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            margin: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-        }
-
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); padding: 20px; display: flex; flex-direction: column; align-items: center; transition: background 0.5s ease; }
         .container { width: 100%; max-width: 500px; }
+        .card { background: var(--card); padding: 1.5rem; border-radius: 1rem; margin-bottom: 1.2rem; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        
+        .stats-row { display: flex; justify-content: space-between; text-align: center; }
+        .stat-box { flex: 1; border-right: 1px solid #ffffff20; }
+        .stat-box:last-child { border: none; }
+        .stat-val { font-size: 1.2rem; font-weight: 800; color: var(--accent); }
+        .stat-label { font-size: 0.65rem; color: #94a3b8; text-transform: uppercase; }
+        
+        #timer-display { font-size: 4rem; font-weight: 800; text-align: center; color: var(--accent); margin: 10px 0; font-family: monospace; }
+        .grid-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .btn { background: var(--accent); color: var(--bg); border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-abort { background: var(--red); color: white; width: 100%; margin-top: 10px; }
+        
+        /* Shop Styles */
+        .shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .shop-item { background: #ffffff10; padding: 10px; border-radius: 8px; text-align: center; border: 1px solid transparent; }
+        .shop-item.owned { border-color: var(--gold); }
+        .price-tag { font-size: 0.8rem; color: var(--gold); font-weight: bold; display: block; margin-bottom: 5px; }
 
-        .card {
-            background: var(--card);
-            padding: 1.5rem;
-            border-radius: 1rem;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-            margin-bottom: 1.5rem;
-            position: relative;
-        }
-
-        /* --- Progress Bars --- */
-        .progress-container { background: #334155; height: 10px; border-radius: 5px; margin: 10px 0; overflow: hidden; }
-        .bar { height: 100%; transition: width 0.5s ease; }
-        #level-bar { background: var(--accent); width: 0%; }
-        #goal-bar { background: var(--purple); width: 0%; }
-
-        /* --- Timer --- */
-        #timer-display {
-            font-size: 4.5rem;
-            font-weight: 800;
-            margin: 1rem 0;
-            font-family: monospace;
-            color: var(--accent);
-            text-align: center;
-        }
-
-        .grid-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-        .btn {
-            background: var(--accent);
-            color: var(--bg);
-            border: none;
-            padding: 12px;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .btn:hover:not(:disabled) { opacity: 0.9; transform: translateY(-2px); }
-        .btn-cancel { background: #ef4444; color: white; width: 100%; margin-top: 10px; }
-        .btn-goal { background: transparent; color: var(--purple); border: 1px solid var(--purple); padding: 5px 10px; font-size: 0.7rem; }
-
-        /* --- Leaderboard --- */
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
-        th { text-align: left; color: #94a3b8; padding: 8px; border-bottom: 1px solid #334155; }
-        td { padding: 12px 8px; border-bottom: 1px solid #334155; }
-        .me { background: rgba(56, 189, 248, 0.1); border-left: 4px solid var(--accent); }
+        .badge-grid { display: flex; gap: 10px; overflow-x: auto; padding: 10px 0; }
+        .badge { min-width: 50px; height: 50px; background: #334155; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; opacity: 0.2; }
+        .badge.unlocked { opacity: 1; border: 2px solid var(--gold); background: #1e293b; }
+        
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        td, th { padding: 10px 5px; border-bottom: 1px solid #ffffff10; text-align: left; }
 
         .hidden { display: none; }
-        
-        @keyframes floatOut {
-            0% { opacity: 1; transform: translateY(0); }
-            100% { opacity: 0; transform: translateY(-100px); }
-        }
-        .exp-pop {
-            position: fixed;
-            color: var(--success);
-            font-weight: bold;
-            font-size: 1.5rem;
-            animation: floatOut 1s forwards;
-            z-index: 100;
-            pointer-events: none;
-        }
+        .me { color: var(--accent); font-weight: bold; }
+        body.theme-forest { --bg: #064e3b; --card: #065f46; --accent: #34d399; }
+body.theme-cyber  { --bg: #2e1065; --card: #4c1d95; --accent: #f472b6; }
+body.theme-space  { --bg: #020617; --card: #1e1b4b; --accent: #818cf8; }
+body.theme-sunset { --bg: #451a03; --card: #78350f; --accent: #fb923c; }
+body.theme-ocean  { --bg: #0c4a6e; --card: #075985; --accent: #7dd3fc; }
+body.theme-lava   { --bg: #450a0a; --card: #7f1d1d; --accent: #f87171; }
+body.theme-mint   { --bg: #134e4a; --card: #115e59; --accent: #5eead4; }
+body.theme-void   { --bg: #18181b; --card: #27272a; --accent: #ffffff; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1 style="text-align: center;">FocusQuest</h1>
-
-    <div id="login-section" class="card">
-        <h3 style="margin-top:0">Identity Registration</h3>
-        <input type="text" id="username" placeholder="Character Name..." style="width:100%; padding:12px; box-sizing:border-box; border-radius:8px; border:1px solid #334155; background: #0f172a; color: white; margin-bottom:10px;">
-        <button class="btn" style="width:100%" onclick="registerUser()">Enter World</button>
+    <h1 style="text-align:center; margin-bottom: 1rem;">FocusQuest Pro</h1>
+    
+    <div class="card stats-row">
+        <div class="stat-box"><div id="stat-coins" class="stat-val">🪙 0</div><div class="stat-label">Coins</div></div>
+        <div class="stat-box"><div id="stat-streak" class="stat-val">🔥 1</div><div class="stat-label">Streak</div></div>
+        <div class="stat-box"><div id="stat-rank" class="stat-val">NOVICE</div><div class="stat-label">Rank</div></div>
     </div>
 
-    <div id="game-section" class="hidden">
-        <div class="card">
-            <div style="display: flex; justify-content: space-between;">
-                <div>
-                    <span id="player-rank" style="color:var(--gold); font-size: 0.7rem; font-weight: bold;">NOVICE</span>
-                    <h2 id="display-name" style="margin:0">Player</h2>
-                </div>
-                <div style="text-align: right;">
-                    <div style="font-size: 0.7rem; color: #94a3b8;">TOTAL EXP</div>
-                    <div id="total-exp" style="font-weight: bold; color: var(--accent);">0</div>
-                </div>
-            </div>
-            <div class="progress-container"><div id="level-bar" class="bar"></div></div>
+    <div class="card">
+        <div id="timer-display">00:00</div>
+        <div id="timer-controls" class="grid-btns">
+            <button class="btn" onclick="startTimer(25, 150)">25m (+150 XP)</button>
+            <button class="btn" onclick="startTimer(35, 400)">35m (+400 XP)</button>
+            <button class="btn" onclick="startTimer(45, 550)">45m (+550 XP)</button>
+            <button class="btn" onclick="startTimer(50, 720)">50m (+720 XP)</button>
+            <button class="btn" onclick="startTimer(60, 900)">60m (+900 XP)</button>
+            <button class="btn" onclick="startTimer(80, 1200)">80m (+1200 XP)</button>
         </div>
+        <button id="abort-btn" class="btn btn-abort hidden" onclick="abortTimer()">Abort Session</button>
+    </div>
 
-        <div class="card" style="padding: 1rem; border: 1px solid #334155;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span style="font-size: 0.8rem; font-weight: bold; color: var(--purple);">WEEKLY GOAL</span>
-                <button class="btn-goal" onclick="setNewGoal()">Edit Goal</button>
+    <div class="card">
+        <h4 style="margin:0 0 10px 0">🎨 Theme Shop</h4>
+        <div class="shop-grid">
+            <div class="shop-item" id="shop-forest">
+                <span class="price-tag">🌲 100 Coins</span>
+                <button class="btn" style="width:100%; font-size:0.7rem;" onclick="buyTheme('forest', 100)">Buy Forest</button>
             </div>
-            <div class="progress-container"><div id="goal-bar" class="bar"></div></div>
-            <div id="goal-text" style="font-size: 0.7rem; color: #94a3b8;">0 / 2000 EXP</div>
-        </div>
-
-        <div class="card">
-            <div id="timer-display">00:00</div>
-            <div id="timer-controls" class="grid-options">
-                <button class="btn" onclick="startTimer(10, 50)">10m (+50)</button>
-                <button class="btn" onclick="startTimer(20, 100)">20m (+100)</button>
-                <button class="btn" onclick="startTimer(30, 350)">30m (+350)</button>
-                <button class="btn" onclick="startTimer(60, 500)">1h (+500)</button>
+            <div class="shop-item" id="shop-cyber">
+                <span class="price-tag">🌆 250 Coins</span>
+                <button class="btn" style="width:100%; font-size:0.7rem;" onclick="buyTheme('cyber', 250)">Buy Cyber</button>
             </div>
-            <button id="cancel-btn" class="btn btn-cancel hidden" onclick="cancelTimer()">Abort Mission</button>
+            <div class="shop-item" id="shop-space">
+                <span class="price-tag">🌌 500 Coins</span>
+                <button class="btn" style="width:100%; font-size:0.7rem;" onclick="buyTheme('space', 500)">Buy Space</button>
+            </div>
+            <div class="shop-item">
+                <span class="price-tag">Default</span>
+                <button class="btn" style="width:100%; font-size:0.7rem;" onclick="applyTheme('')">Apply</button>
+            </div>
+            <div class="card" style="text-align: center;">
+    <button class="btn" onclick="window.location.href='themes.html'" style="width: 100%; background: var(--purple); color: white;">
+        🌐 Open Mega Theme Gallery
+    </button>
+</div>
         </div>
     </div>
 
     <div class="card">
-        <h3 style="margin-top: 0;">World Rankings</h3>
+        <h4 style="margin:0 0 10px 0">Achievements</h4>
+        <div class="badge-grid" id="badge-list">
+            <div class="badge" id="ach-1" title="First Focus">🌱</div>
+            <div class="badge" id="ach-2" title="3 Day Streak">🔥</div>
+            <div class="badge" id="ach-3" title="Elite Rank">👑</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h4 style="margin:0 0 10px 0">Leaderboard</h4>
         <table>
-            <thead><tr><th>#</th><th>Player</th><th>Rank</th><th>EXP</th></tr></thead>
             <tbody id="leaderboard-body"></tbody>
         </table>
     </div>
 </div>
 
 <script>
-    let activeUser = null;
-    let timerRef = null;
-    const LEVELS = [
-        { name: "Novice", min: 0 },
-        { name: "Adept", min: 1500 },
-        { name: "Specialist", min: 5000 },
-        { name: "Master", min: 15000 }
-    ];
-
-    window.onload = function() {
-        if (!localStorage.getItem('fq_players')) {
-            const bots = Array.from({length: 10}, (_, i) => ({
-                name: `FocusBot_${i+1}`,
-                exp: calculateBotExp(),
-                isBot: true
-            }));
-            localStorage.setItem('fq_players', JSON.stringify(bots));
-        }
-
-        const savedSession = localStorage.getItem('fq_active_session');
-        if (savedSession) loadUser(savedSession);
-        renderLeaderboard();
+    let user = JSON.parse(localStorage.getItem('fq_final_user')) || {
+        xp: 0, coins: 500, streak: 1, lastActive: null, badges: [], themes: []
     };
+    
+    let timerInterval = null;
+    const RANKS = [{n:"Novice",m:0},{n:"Adept",m:1000},{n:"Elite",m:5000}];
+    const BOTS = [{name:"platinum's child",xp:15000},{name:"2nd ranker",xp:14998},{name:"rahul",xp:12000},{name:"anamika",xp:10000},{name:"ZenBot", xp: 8000},{name:"platinum",xp:5000} ,{name:"FocusAI", xp: 3000}, {name:"StudyPro", xp: 500}];
 
-    function calculateBotExp() {
-        const days = Math.floor((Date.now() - new Date('2024-01-01')) / 86400000);
-        return days * 150;
-    }
+    function save() { localStorage.setItem('fq_final_user', JSON.stringify(user)); }
 
-    function registerUser() {
-        const name = document.getElementById('username').value.trim();
-        if (!name) return alert("Name required!");
-        let players = JSON.parse(localStorage.getItem('fq_players'));
-        let player = players.find(p => p.name === name) || { name, exp: 0, isBot: false, goal: 2000, weeklyExp: 0 };
-        if (!players.find(p => p.name === name)) players.push(player);
-        localStorage.setItem('fq_players', JSON.stringify(players));
-        localStorage.setItem('fq_active_session', name);
-        loadUser(name);
-    }
-
-    function loadUser(name) {
-        const players = JSON.parse(localStorage.getItem('fq_players'));
-        activeUser = players.find(p => p.name === name);
-        if(!activeUser.goal) activeUser.goal = 2000;
-        if(!activeUser.weeklyExp) activeUser.weeklyExp = 0;
-
-        document.getElementById('login-section').classList.add('hidden');
-        document.getElementById('game-section').classList.remove('hidden');
-        document.getElementById('display-name').innerText = activeUser.name;
-        updateUI();
-    }
-
-    function setNewGoal() {
-        const g = prompt("Enter weekly EXP goal:", activeUser.goal);
-        if (g && !isNaN(g)) {
-            activeUser.goal = parseInt(g);
-            saveData();
-            updateUI();
+    function buyTheme(theme, price) {
+        if (user.themes.includes(theme)) {
+            applyTheme(theme);
+            return;
         }
+        if (user.coins >= price) {
+            user.coins -= price;
+            user.themes.push(theme);
+            save();
+            updateDisplay();
+            applyTheme(theme);
+            alert("Theme Unlocked!");
+        } else {
+            alert("Not enough coins!");
+        }
+    }
+
+    function applyTheme(theme) {
+        document.body.className = theme ? 'theme-' + theme : '';
     }
 
     function startTimer(mins, reward) {
-        let seconds = mins * 60;
+        let sec = mins * 60;
         document.getElementById('timer-controls').classList.add('hidden');
-        document.getElementById('cancel-btn').classList.remove('hidden');
-
-        timerRef = setInterval(() => {
-            seconds--;
-            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
-            const s = (seconds % 60).toString().padStart(2, '0');
+        document.getElementById('abort-btn').classList.remove('hidden');
+        timerInterval = setInterval(() => {
+            sec--;
+            let m = Math.floor(sec/60).toString().padStart(2,'0');
+            let s = (sec%60).toString().padStart(2,'0');
             document.getElementById('timer-display').innerText = `${m}:${s}`;
-            if (seconds <= 0) {
-                clearInterval(timerRef);
-                grantExp(reward);
-                resetTimerUI();
+            if (sec <= 0) {
+                clearInterval(timerInterval);
+                user.xp += reward;
+                user.coins += Math.floor(mins); 
+                checkAchievements();
+                save();
+                updateDisplay();
+                resetUI();
             }
         }, 1000);
     }
 
-    function grantExp(amt) {
-        activeUser.exp += amt;
-        activeUser.weeklyExp += amt;
-        saveData();
-        showExpPop(amt);
-        updateUI();
+    function abortTimer() {
+        if(confirm("Abort? No XP earned.")) {
+            clearInterval(timerInterval);
+            resetUI();
+        }
     }
 
-    function saveData() {
-        let players = JSON.parse(localStorage.getItem('fq_players'));
-        let idx = players.findIndex(p => p.name === activeUser.name);
-        players[idx] = activeUser;
-        localStorage.setItem('fq_players', JSON.stringify(players));
+    function resetUI() {
+        document.getElementById('timer-display').innerText = "00:00";
+        document.getElementById('timer-controls').classList.remove('hidden');
+        document.getElementById('abort-btn').classList.add('hidden');
     }
 
-    function updateUI() {
-        const rank = [...LEVELS].reverse().find(l => activeUser.exp >= l.min);
-        const nextRank = LEVELS[LEVELS.indexOf(rank) + 1] || rank;
-        
-        document.getElementById('total-exp').innerText = activeUser.exp.toLocaleString();
-        document.getElementById('player-rank').innerText = rank.name.toUpperCase();
-        
-        // Level Bar
-        const lPerc = rank === nextRank ? 100 : ((activeUser.exp - rank.min) / (nextRank.min - rank.min)) * 100;
-        document.getElementById('level-bar').style.width = `${lPerc}%`;
-
-        // Goal Bar
-        const gPerc = Math.min((activeUser.weeklyExp / activeUser.goal) * 100, 100);
-        document.getElementById('goal-bar').style.width = `${gPerc}%`;
-        document.getElementById('goal-text').innerText = `${activeUser.weeklyExp} / ${activeUser.goal} EXP THIS WEEK`;
-        
-        renderLeaderboard();
+    function checkAchievements() {
+        if (user.xp > 0 && !user.badges.includes('ach-1')) user.badges.push('ach-1');
+        if (user.streak >= 3 && !user.badges.includes('ach-2')) user.badges.push('ach-2');
+        if (user.xp >= 5000 && !user.badges.includes('ach-3')) user.badges.push('ach-3');
     }
 
-    function renderLeaderboard() {
-        let players = JSON.parse(localStorage.getItem('fq_players'));
-        players = players.map(p => p.isBot ? {...p, exp: calculateBotExp()} : p);
-        players.sort((a, b) => b.exp - a.exp);
+    function updateDisplay() {
+        document.getElementById('stat-coins').innerText = `🪙 ${user.coins}`;
+        document.getElementById('stat-streak').innerText = `🔥 ${user.streak}`;
+        const rank = [...RANKS].reverse().find(r => user.xp >= r.m);
+        document.getElementById('stat-rank').innerText = rank.n.toUpperCase();
+        
+        user.badges.forEach(id => document.getElementById(id).classList.add('unlocked'));
+        
+        user.themes.forEach(t => {
+            const btn = document.querySelector(`#shop-${t} button`);
+            if(btn) {
+                btn.innerText = "Apply";
+                btn.parentElement.classList.add('owned');
+            }
+        });
 
-        document.getElementById('leaderboard-body').innerHTML = players.map((p, i) => `
-            <tr class="${p.name === activeUser?.name ? 'me' : ''}">
-                <td>${i+1}</td>
-                <td>${p.name}${p.isBot ? ' 🤖' : ''}</td>
-                <td>${([...LEVELS].reverse().find(l => p.exp >= l.min)).name}</td>
-                <td>${p.exp.toLocaleString()}</td>
-            </tr>
+        let board = [...BOTS, {name: "YOU", xp: user.xp}].sort((a,b) => b.xp - a.xp);
+        document.getElementById('leaderboard-body').innerHTML = board.map((p,i) => `
+            <tr class="${p.name === 'YOU' ? 'me' : ''}"><td>#${i+1}</td><td>${p.name}</td><td>${p.xp} XP</td></tr>
         `).join('');
     }
 
-    function showExpPop(amt) {
-        const pop = document.createElement('div');
-        pop.className = 'exp-pop';
-        pop.innerText = `+${amt} EXP`;
-        pop.style.left = '50%'; pop.style.top = '40%';
-        document.body.appendChild(pop);
-        setTimeout(() => pop.remove(), 1000);
+    window.onload = updateDisplay;
+    // --- THEME SYNC LOGIC ---
+    function checkURLTheme() {
+        const params = new URLSearchParams(window.location.search);
+        const theme = params.get('theme');
+        if (theme) {
+            document.body.className = 'theme-' + theme;
+            // Optional: Save it so it persists
+            user.currentTheme = theme;
+            save();
+        } else if (user.currentTheme) {
+            document.body.className = 'theme-' + user.currentTheme;
+        }
     }
-
-    function cancelTimer() { if(confirm("Abort session?")) { clearInterval(timerRef); resetTimerUI(); } }
-    function resetTimerUI() {
-        document.getElementById('timer-display').innerText = "00:00";
-        document.getElementById('timer-controls').classList.remove('hidden');
-        document.getElementById('cancel-btn').classList.add('hidden');
+    
+    // Call this inside window.onload
+    window.onload = () => {
+        checkURLTheme();
+        updateDisplay();
+    };
+    // --- THEME PERMISSION CHECK ---
+function applyThemeFromURL() {
+    const params = new URLSearchParams(window.location.search);
+    const theme = params.get('theme');
+    
+    if (theme) {
+        // Only apply if it's free (default) or already purchased
+        if (theme === "" || user.themes.includes(theme)) {
+            document.body.className = 'theme-' + theme;
+            user.currentTheme = theme;
+            save();
+        } else {
+            alert("You haven't purchased this theme yet!");
+            window.location.href = "themes.html"; // Send them back to the shop
+        }
+    } else if (user.currentTheme) {
+        document.body.className = 'theme-' + user.currentTheme;
     }
+}
 </script>
 </body>
 </html>
